@@ -100,6 +100,16 @@ describe('scrapeCourseData (fetchHtml 주입)', () => {
     expect(PAGES[getVodPageLink(COURSE_ID)]).toBeUndefined();
   });
 
+  it('열람 기간 표시가 없는 VOD 는 range: null 로 반환', async () => {
+    const withoutRange: FetchHtml = async (url) => {
+      const doc = await fakeFetchHtml(url);
+      doc.querySelectorAll('.text-ubstrap').forEach((el) => el.remove());
+      return doc;
+    };
+    const { vodDataArray } = await scrapeCourseData(withoutRange, COURSE_ID);
+    expect(vodDataArray).toEqual([expect.objectContaining({ title: '강의1', range: null })]);
+  });
+
   describe('퀴즈 상세 요청 실패', () => {
     const quizDetailFails: FetchHtml = async (url) => {
       if (url === QUIZ_URL) throw new Error('퀴즈 상세 실패');
