@@ -29,8 +29,9 @@ export const fetchVodList = async (fetchHtml: FetchHtml, link: string) => {
         const title = parseVodTitle(activity);
         const url = getHref(activity, 'a', link);
         const rawRange = getText(activity, '.text-ubstrap');
-        if (!title || !url || !rawRange) return [];
-        const range = normalizeLmsRange(rawRange)!;
+        if (!title || !url) return [];
+        // 열람 기간이 없는 영상도 돌려준다 — 보여줄지는 쓰는 쪽이 정한다
+        const range = normalizeLmsRange(rawRange);
 
         const length = getText(activity, '.text-info')?.replace(',', '') ?? '';
         return { week, subject, title, url, range, length };
