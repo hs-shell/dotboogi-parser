@@ -8,3 +8,4 @@ export { fetchVodProgress } from './fetchVodProgress.js';
 export { fetchAssign } from './fetchAssign.js';
 export { fetchQuiz } from './fetchQuiz.js';
 export { scrapeCourseData, type ScrapeCourseDataOptions } from './fetchCourseData.js';
+export { VIDEO_ACTIVITY_SELECTOR } from './videoModules.js';

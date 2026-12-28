@@ -11,7 +11,11 @@ export function getText(parent: ParentNode, selector: string): string | null {
  * 같은 결과를 내도록 요청한 페이지 URL(base) 기준으로 직접 절대화한다.
  */
 export function getHref(parent: ParentNode, selector: string, base: string = BASE_LINK): string | null {
-  const href = parent.querySelector(selector)?.getAttribute('href');
+  return toLmsUrl(parent.querySelector(selector)?.getAttribute('href'), base);
+}
+
+/** 링크를 base 기준 절대 URL로 변환. 없거나 LMS 출처가 아니면 null */
+export function toLmsUrl(href: string | null | undefined, base: string = BASE_LINK): string | null {
   if (!href) return null;
   // URL.parse는 Chrome 126·Node 22.1부터라 생성자 + try/catch로 호환 범위를 넓힌다
   try {

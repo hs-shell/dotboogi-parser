@@ -1,4 +1,5 @@
 import type { FetchHtml, VodAttendanceData } from './types.js';
+import { VIDEO_ICON_SELECTOR } from './videoModules.js';
 
 function parseTimeToSeconds(time: string): number {
   const parts = time.split(':').map(Number);
@@ -35,7 +36,7 @@ export const fetchVodProgress = async (fetchHtml: FetchHtml, link: string) => {
         }
 
         // VOD 아이콘이 있는 행만 처리 (빈 주차 건너뛰기)
-        const titleCell = cells.find((cell) => cell.querySelector('img[src*="vod"]'));
+        const titleCell = cells.find((cell) => cell.querySelector(VIDEO_ICON_SELECTOR));
         if (!titleCell) return;
 
         // 제목 추출: 이미지 태그 뒤의 텍스트
