@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/hs-shell/dotbugi-lms-parser/compare/v0.1.1...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* 열람 기간이 없는 VOD 를 range null 로 반환 ([#25](https://github.com/hs-shell/dotbugi-lms-parser/issues/25)) ([3a20723](https://github.com/hs-shell/dotbugi-lms-parser/commit/3a20723b187a812575148cfe296341a65fbd1111))
+
+
+### Bug Fixes
+
+* getHref 결과를 LMS 출처로 제한 ([#20](https://github.com/hs-shell/dotbugi-lms-parser/issues/20)) ([f5eb195](https://github.com/hs-shell/dotbugi-lms-parser/commit/f5eb1954aa353732e3872672cde81a7069da09f9))
+
 ## [0.1.1](https://github.com/hs-shell/dotbugi-lms-parser/compare/v0.1.0...v0.1.1) (2026-10-23)
 
 
