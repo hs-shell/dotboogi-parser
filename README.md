@@ -75,7 +75,7 @@ for (const course of courses) {
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | `scrapeCourseData(fetchHtml, courseId, options?)`                  | 한 강좌의 출석·VOD·과제·퀴즈를 한 번에 조회 (부분 실패 허용, 전부 실패 시 throw) |
 | `parseCoursesFromDOM(root)`                                        | 내 강좌 목록 페이지에서 과목 목록 파싱                                           |
-| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록                                        |
+| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록 (동영상·콘텐츠제작도구·이러닝콘텐츠)   |
 | `fetchVodAttendance(fetchHtml, url)` / `parseAttendanceTable(doc)` | 온라인 출석부(`user_progress_a.php`)                                             |
 | `fetchVodProgress(fetchHtml, url)`                                 | 학습 진도(`user_progress.php`), 커뮤니티 강좌용                                  |
 | `fetchAssign(fetchHtml, url)`                                      | 과제 목록                                                                        |
