@@ -31,7 +31,7 @@ const fetchHtml: FetchHtml = async (url) => {
 };
 
 const data = await scrapeCourseData(fetchHtml, '12345');
-// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray, announcementArray }
+// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray, announcementArray, failed, reports }
 ```
 
 ### Node (linkedom)
@@ -85,6 +85,11 @@ for (const course of courses) {
 | `NOT_SUBMITTED`, `BULK_APPROVED`, `normalizeLmsDate` 등            | LMS 다국어 키워드·날짜 정규화                                                         |
 
 `scrapeCourseData`의 `options`: `cachedQuizzes`(마감된 퀴즈는 상세 페이지 대신 이 제출 상태 재사용), `isCommunity`, `onError`(개별 요청 실패 로깅용).
+
+부분 실패는 빈 배열로 채워지므로, 빈 결과가 '없음'인지 '실패'인지는 다음 두 필드로 구분합니다.
+
+- `failed`: 데이터를 가져오지 못한 종류(`'vod' | 'assign' | 'quiz' | 'announcement'`). `vod`는 VOD 목록이 실패했거나 출석 출처(출석부·진도)가 모두 실패한 경우입니다. 퀴즈 상세 페이지 실패는 포함하지 않습니다.
+- `reports`: 단계(`attendance`·`progress`·`vodList`·`assign`·`quiz`·`announcement`)별 진단 `{ step, ok, found, rows, parsed, issues, error? }`. `issues`는 `hidden`·`noTitle`·`noLink`·`noAttendance`·`rowError`·`badDate`의 개수입니다. 커뮤니티 강좌에는 `attendance`가 없습니다. 제목·URL 같은 페이지 글자는 담지 않지만, `error`는 원본 오류 객체라 URL이 들어 있을 수 있습니다.
 
 ## 개발
 
