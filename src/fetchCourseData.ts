@@ -10,6 +10,7 @@ import {
 } from './links.js';
 import { fetchAssign } from './fetchAssign.js';
 import { fetchQuiz } from './fetchQuiz.js';
+import { parseAnnouncements } from './parseAnnouncements.js';
 import type { FetchHtml } from './types.js';
 
 export interface ScrapeCourseDataOptions {
@@ -39,13 +40,23 @@ export const scrapeCourseData = async (
   // 커뮤니티: .php만 사용 (_a.php 접근 불가)
   const progressLink = getVodProgressPageLink(courseId);
 
+  // 강좌 메인은 VOD 목록과 공지가 함께 쓰므로 한 번만 요청한다
+  const indexLink = getIndexPageLink(courseId);
+  const indexPage = fetchHtml(indexLink);
+
   const results = await Promise.allSettled([
     isCommunity ? Promise.resolve(null) : fetchVodAttendance(fetchHtml, getVodPageLink(courseId)),
     fetchVodProgress(fetchHtml, progressLink),
-    fetchVodList(fetchHtml, getIndexPageLink(courseId)),
+    fetchVodList(() => indexPage, indexLink),
     fetchAssign(fetchHtml, getAssignPageLink(courseId)),
     fetchQuiz(fetchHtml, getQuizPageLink(courseId), cachedSubmitMap, onError),
   ]);
+
+  // 요청 실패는 VOD 목록 쪽에서 이미 알린다
+  const announcements = await indexPage.then(
+    (doc) => parseAnnouncements(doc, indexLink),
+    () => []
+  );
 
   const vodAttendanceRaw = settled(results[0], null);
   const vodProgress = settled(results[1], []);
@@ -68,5 +79,6 @@ export const scrapeCourseData = async (
     vodDataArray: vodList,
     assignDataArray: assignList,
     quizDataArray: quizList,
+    announcementArray: announcements,
   };
 };

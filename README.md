@@ -31,7 +31,7 @@ const fetchHtml: FetchHtml = async (url) => {
 };
 
 const data = await scrapeCourseData(fetchHtml, '12345');
-// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray }
+// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray, announcementArray }
 ```
 
 ### Node (linkedom)
@@ -71,17 +71,18 @@ for (const course of courses) {
 
 ## API
 
-| 이름                                                               | 설명                                                                             |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `scrapeCourseData(fetchHtml, courseId, options?)`                  | 한 강좌의 출석·VOD·과제·퀴즈를 한 번에 조회 (부분 실패 허용, 전부 실패 시 throw) |
-| `parseCoursesFromDOM(root)`                                        | 내 강좌 목록 페이지에서 과목 목록 파싱                                           |
-| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록                                        |
-| `fetchVodAttendance(fetchHtml, url)` / `parseAttendanceTable(doc)` | 온라인 출석부(`user_progress_a.php`)                                             |
-| `fetchVodProgress(fetchHtml, url)`                                 | 학습 진도(`user_progress.php`), 커뮤니티 강좌용                                  |
-| `fetchAssign(fetchHtml, url)`                                      | 과제 목록                                                                        |
-| `fetchQuiz(fetchHtml, url, cachedSubmitMap?)`                      | 퀴즈 목록 + 제출 여부                                                            |
-| `BASE_LINK`, `get*PageLink(courseId)`                              | LMS URL                                                                          |
-| `NOT_SUBMITTED`, `BULK_APPROVED`, `normalizeLmsDate` 등            | LMS 다국어 키워드·날짜 정규화                                                    |
+| 이름                                                               | 설명                                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `scrapeCourseData(fetchHtml, courseId, options?)`                  | 한 강좌의 출석·VOD·과제·퀴즈·공지를 한 번에 조회 (부분 실패 허용, 전부 실패 시 throw) |
+| `parseCoursesFromDOM(root)`                                        | 내 강좌 목록 페이지에서 과목 목록 파싱                                                |
+| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록                                             |
+| `parseAnnouncements(doc, url)`                                     | 강좌 메인(`course/view.php`)에서 최근 공지                                            |
+| `fetchVodAttendance(fetchHtml, url)` / `parseAttendanceTable(doc)` | 온라인 출석부(`user_progress_a.php`)                                                  |
+| `fetchVodProgress(fetchHtml, url)`                                 | 학습 진도(`user_progress.php`), 커뮤니티 강좌용                                       |
+| `fetchAssign(fetchHtml, url)`                                      | 과제 목록                                                                             |
+| `fetchQuiz(fetchHtml, url, cachedSubmitMap?)`                      | 퀴즈 목록 + 제출 여부                                                                 |
+| `BASE_LINK`, `get*PageLink(courseId)`                              | LMS URL                                                                               |
+| `NOT_SUBMITTED`, `BULK_APPROVED`, `normalizeLmsDate` 등            | LMS 다국어 키워드·날짜 정규화                                                         |
 
 `scrapeCourseData`의 `options`: `cachedQuizzes`(마감된 퀴즈는 상세 페이지 대신 이 제출 상태 재사용), `isCommunity`, `onError`(개별 요청 실패 로깅용).
 
