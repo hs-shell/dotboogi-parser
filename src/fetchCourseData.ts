@@ -10,6 +10,7 @@ import {
 } from './links.js';
 import { fetchAssign } from './fetchAssign.js';
 import { fetchQuiz } from './fetchQuiz.js';
+import { parseAbsenceCount } from './parseAbsenceCount.js';
 import { parseAnnouncements } from './parseAnnouncements.js';
 import { createStats, type ParseStats, type ScrapeKind, type ScrapeStep, type StepReport } from './report.js';
 import type { FetchHtml } from './types.js';
@@ -41,7 +42,7 @@ export const scrapeCourseData = async (
   // 커뮤니티: .php만 사용 (_a.php 접근 불가)
   const progressLink = getVodProgressPageLink(courseId);
 
-  // 강좌 메인은 VOD 목록과 공지가 함께 쓰므로 한 번만 요청한다
+  // 강좌 메인은 VOD 목록·공지·결석 수가 함께 쓰므로 한 번만 요청한다
   const indexLink = getIndexPageLink(courseId);
   const indexPage = fetchHtml(indexLink);
 
@@ -67,6 +68,9 @@ export const scrapeCourseData = async (
     indexPage.then((doc) => parseAnnouncements(doc, indexLink, stats.announcement)),
   ]);
   const announcements = announcementResult.status === 'fulfilled' ? announcementResult.value : [];
+
+  // 페이지 요청 실패는 failed 의 vod·announcement 로 드러나므로 따로 알리지 않는다
+  const absenceCount = await indexPage.then(parseAbsenceCount, () => null);
 
   const vodAttendanceRaw = settled(results[0], null);
   const vodProgress = settled(results[1], []);
@@ -116,6 +120,7 @@ export const scrapeCourseData = async (
     assignDataArray: assignList,
     quizDataArray: quizList,
     announcementArray: announcements,
+    absenceCount,
     failed,
     reports,
   };
