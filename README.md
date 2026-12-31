@@ -1,11 +1,8 @@
 # @dotboogi/parser
 
-한성대학교 LMS(`https://learn.hansung.ac.kr`)의 VOD·출석·과제·퀴즈 HTML을 파싱하는 라이브러리입니다.
-[dotboogi](https://github.com/hs-shell/dotboogi)(크롬 확장)와 dotbugi-mcp(Node MCP 서버)가 같은 파서를 쓰기 위해 분리했습니다.
+한성대 LMS(learn.hansung.ac.kr) 페이지에서 강의, 출석, 과제, 퀴즈, 공지를 읽어 오는 TypeScript 라이브러리입니다.
 
-- 한성대 LMS는 Moodle 3.2 + 코스모스 기반이며, 과제·퀴즈·출석·진도 데이터를 **서버 렌더링 HTML로만** 제공합니다. 그래서 API가 아니라 HTML을 파싱합니다.
-- 파서는 HTML을 가져오는 방법을 모릅니다. **`FetchHtml` 함수(`(url) => Promise<Document>`)를 주입**받기 때문에 브라우저와 Node 양쪽에서 쓸 수 있습니다.
-- 런타임 의존성이 없습니다.
+LMS에 공개 API가 없어서 HTML을 직접 읽습니다. 크롬 확장 [돋부기](https://github.com/hs-shell/dotboogi)에서 쓰던 코드를 따로 뺀 것이고, 학교에서 만든 공식 라이브러리가 아닙니다.
 
 ## 설치
 
@@ -13,13 +10,15 @@
 npm install @dotboogi/parser
 ```
 
-Node 22 이상, ESM 전용입니다.
+Node 22 이상이 필요하고 ESM만 지원합니다. TypeScript를 쓴다면 `tsconfig.json`의 `lib`에 `"DOM"`이 있어야 합니다.
 
 ## 사용법
 
-### 브라우저 (확장 프로그램 content script 등)
+페이지를 가져오는 함수는 직접 만들어 넘깁니다. URL을 받아 `Document`를 돌려주면 됩니다.
 
-LMS에 로그인한 브라우저 세션의 쿠키를 그대로 씁니다.
+### 브라우저
+
+LMS에 로그인된 페이지에서 실행하면 로그인 쿠키가 같이 전송됩니다.
 
 ```ts
 import { scrapeCourseData, type FetchHtml } from '@dotboogi/parser';
@@ -31,13 +30,11 @@ const fetchHtml: FetchHtml = async (url) => {
 };
 
 const data = await scrapeCourseData(fetchHtml, '12345');
-// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray, announcementArray, absenceCount, failed, reports }
 ```
 
-### Node (linkedom)
+### Node
 
-Node에는 `DOMParser`가 없으므로 [linkedom](https://github.com/WebReflection/linkedom)을 직접 설치해 씁니다.
-세션은 `MoodleSession` 쿠키를 `Cookie` 헤더로 보냅니다.
+Node에는 `DOMParser`가 없어서 [linkedom](https://github.com/WebReflection/linkedom) 같은 라이브러리가 필요합니다. 로그인은 `MoodleSession` 쿠키로 합니다.
 
 ```bash
 npm install linkedom
@@ -66,52 +63,68 @@ for (const course of courses) {
 }
 ```
 
-- 타입 선언이 DOM 타입(`Document`)을 쓰므로 TypeScript 프로젝트는 `tsconfig`의 `lib`에 `"DOM"`을 추가하세요.
-- 세션이 만료되면 LMS가 로그인 페이지로 리다이렉트하는데, `redirect: 'manual'` 이므로 3xx 응답이 `HTTP 3xx` 에러로 드러납니다.
+로그인이 풀리면 LMS가 로그인 페이지로 보내는데, 위 코드에서는 `HTTP 303` 같은 에러가 납니다.
 
-## API
+## scrapeCourseData
 
-| 이름                                                               | 설명                                                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `scrapeCourseData(fetchHtml, courseId, options?)`                  | 한 강좌의 출석·VOD·과제·퀴즈·공지를 한 번에 조회 (부분 실패 허용, 전부 실패 시 throw) |
-| `parseCoursesFromDOM(root)`                                        | 내 강좌 목록 페이지에서 과목 목록 파싱                                                |
-| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록                                             |
-| `parseAnnouncements(doc, url)`                                     | 강좌 메인(`course/view.php`)에서 최근 공지                                            |
-| `parseAbsenceCount(doc)`                                           | 강좌 메인(`course/view.php`) 출석 상자의 결석 수                                      |
-| `fetchVodAttendance(fetchHtml, url)` / `parseAttendanceTable(doc)` | 온라인 출석부(`user_progress_a.php`)                                                  |
-| `fetchVodProgress(fetchHtml, url)`                                 | 학습 진도(`user_progress.php`), 커뮤니티 강좌용                                       |
-| `fetchAssign(fetchHtml, url)`                                      | 과제 목록                                                                             |
-| `fetchQuiz(fetchHtml, url, cachedSubmitMap?)`                      | 퀴즈 목록 + 제출 여부                                                                 |
-| `BASE_LINK`, `get*PageLink(courseId)`                              | LMS URL                                                                               |
-| `NOT_SUBMITTED`, `BULK_APPROVED`, `normalizeLmsDate` 등            | LMS 다국어 키워드·날짜 정규화                                                         |
+`scrapeCourseData(fetchHtml, courseId, options?)`는 강좌 하나의 데이터를 한 번에 가져옵니다.
 
-`scrapeCourseData`의 `options`: `cachedQuizzes`(마감된 퀴즈는 상세 페이지 대신 이 제출 상태 재사용), `isCommunity`, `onError`(개별 요청 실패 로깅용).
+| 결과                 | 내용                                      |
+| -------------------- | ----------------------------------------- |
+| `vodDataArray`       | 동영상 강의 목록                          |
+| `vodAttendanceArray` | 강의별 출석과 시청 시간                   |
+| `assignDataArray`    | 과제와 제출 여부                          |
+| `quizDataArray`      | 퀴즈와 제출 여부                          |
+| `announcementArray`  | 최근 공지                                 |
+| `absenceCount`       | 결석 수. 읽지 못하면 `null`               |
+| `failed`             | 가져오지 못한 종류                        |
+| `reports`            | 페이지별로 몇 개를 읽고 건너뛰었는지 기록 |
 
-부분 실패는 빈 배열로 채워지므로, 빈 결과가 '없음'인지 '실패'인지는 다음 두 필드로 구분합니다.
+| 옵션            | 내용                                                                               |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `isCommunity`   | 비교과(커뮤니티) 강좌면 `true`                                                     |
+| `cachedQuizzes` | 전에 받은 퀴즈 목록. 마감된 퀴즈는 다시 요청하지 않고 여기 있는 제출 여부를 씁니다 |
+| `onError`       | 요청이 실패할 때마다 호출됩니다                                                    |
 
-`absenceCount`는 LMS 가 강좌 메인에 보여 주는 결석 수입니다. 출석 상자가 없거나 읽지 못하면 `0`이 아니라 `null`이며, `failed`·`reports`에는 포함하지 않습니다.
+일부 요청이 실패해도 나머지는 돌려주고, 실패한 종류는 빈 배열이 됩니다. 정말 없는 건지 실패한 건지는 `failed`를 보면 됩니다. 값은 `vod`, `assign`, `quiz`, `announcement` 중 하나입니다. 모든 요청이 실패하면 에러를 던집니다.
 
-- `failed`: 데이터를 가져오지 못한 종류(`'vod' | 'assign' | 'quiz' | 'announcement'`). `vod`는 VOD 목록이 실패했거나 출석 출처(출석부·진도)가 모두 실패한 경우입니다. 퀴즈 상세 페이지 실패는 포함하지 않습니다.
-- `reports`: 단계(`attendance`·`progress`·`vodList`·`assign`·`quiz`·`announcement`)별 진단 `{ step, ok, found, rows, parsed, issues, error? }`. `issues`는 `hidden`·`noTitle`·`noLink`·`noAttendance`·`rowError`·`badDate`의 개수입니다. 커뮤니티 강좌에는 `attendance`가 없습니다. 제목·URL 같은 페이지 글자는 담지 않지만, `error`는 원본 오류 객체라 URL이 들어 있을 수 있습니다.
+퀴즈 목록은 받았는데 제출 여부만 못 읽은 경우는 `failed`에 들어가지 않고 `onError`로만 알 수 있습니다.
+
+`reports`에는 과제 제목 같은 페이지 내용이 들어가지 않습니다. 다만 `error`에는 요청 주소가 남을 수 있으니 로그를 공유할 때 주의하세요.
+
+## 따로 쓰는 함수
+
+| 함수                                 | 읽는 것                                |
+| ------------------------------------ | -------------------------------------- |
+| `parseCoursesFromDOM(root)`          | LMS 메인의 내 강좌 목록                |
+| `fetchVodList(fetchHtml, url)`       | 강좌 페이지의 동영상 강의              |
+| `parseAnnouncements(doc, url)`       | 강좌 페이지의 최근 공지                |
+| `parseAbsenceCount(doc)`             | 강좌 페이지의 결석 수                  |
+| `fetchVodAttendance(fetchHtml, url)` | 온라인 출석부                          |
+| `parseAttendanceTable(doc)`          | 이미 받아 둔 온라인 출석부             |
+| `fetchVodProgress(fetchHtml, url)`   | 학습 진도. 비교과 강좌의 출석에 씁니다 |
+| `fetchAssign(fetchHtml, url)`        | 과제                                   |
+| `fetchQuiz(fetchHtml, url)`          | 퀴즈                                   |
+
+각 페이지 주소는 `getIndexPageLink(courseId)`, `getAssignPageLink(courseId)` 같은 함수로 만들 수 있습니다. 전체 목록은 [src/links.ts](https://github.com/hs-shell/dotboogi-parser/blob/main/src/links.ts)에 있습니다.
 
 ## 개발
 
 ```bash
-npm run build   # 타입 체크 + dist 빌드
-npm test        # jsdom · linkedom 두 환경에서 같은 테스트 실행
+npm run build
+npm test
 npm run lint
-npm run format
 ```
 
-## 라이선스
+테스트는 jsdom과 linkedom에서 한 번씩 돌아갑니다.
 
-Apache-2.0
-
-## 배포
-
-Release PR을 머지하면 CI가 npm Trusted Publishing(OIDC)으로 **스테이징 배포**한다. 공개하려면 패키지 소유자가 2단계 인증으로 승인한다.
+Release PR을 머지하면 CI가 npm에 새 버전을 올려 두고, 패키지 관리자가 승인하면 공개됩니다.
 
 ```bash
 npm stage list @dotboogi/parser
 npm stage approve <stage-id>
 ```
+
+## 라이선스
+
+Apache-2.0

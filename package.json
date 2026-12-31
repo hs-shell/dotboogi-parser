@@ -1,7 +1,7 @@
 {
   "name": "@dotboogi/parser",
   "version": "0.3.0",
-  "description": "한성대학교 LMS(learn.hansung.ac.kr) HTML 파서 — 브라우저·Node 공용",
+  "description": "한성대 LMS에서 강의, 출석, 과제, 퀴즈, 공지를 읽어 오는 라이브러리",
   "license": "Apache-2.0",
   "author": "6-keem",
   "repository": {
