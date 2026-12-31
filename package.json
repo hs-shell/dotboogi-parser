@@ -6,10 +6,10 @@
   "author": "6-keem",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hs-shell/dotbugi-lms-parser.git"
+    "url": "git+https://github.com/hs-shell/dotboogi-parser.git"
   },
-  "bugs": "https://github.com/hs-shell/dotbugi-lms-parser/issues",
-  "homepage": "https://github.com/hs-shell/dotbugi-lms-parser#readme",
+  "bugs": "https://github.com/hs-shell/dotboogi-parser/issues",
+  "homepage": "https://github.com/hs-shell/dotboogi-parser#readme",
   "type": "module",
   "exports": {
     ".": {

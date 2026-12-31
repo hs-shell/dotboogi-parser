@@ -1,7 +1,7 @@
 # @dotboogi/parser
 
 한성대학교 LMS(`https://learn.hansung.ac.kr`)의 VOD·출석·과제·퀴즈 HTML을 파싱하는 라이브러리입니다.
-[dotbugi](https://github.com/hs-shell/dotbugi)(크롬 확장)와 dotbugi-mcp(Node MCP 서버)가 같은 파서를 쓰기 위해 분리했습니다.
+[dotboogi](https://github.com/hs-shell/dotboogi)(크롬 확장)와 dotbugi-mcp(Node MCP 서버)가 같은 파서를 쓰기 위해 분리했습니다.
 
 - 한성대 LMS는 Moodle 3.2 + 코스모스 기반이며, 과제·퀴즈·출석·진도 데이터를 **서버 렌더링 HTML로만** 제공합니다. 그래서 API가 아니라 HTML을 파싱합니다.
 - 파서는 HTML을 가져오는 방법을 모릅니다. **`FetchHtml` 함수(`(url) => Promise<Document>`)를 주입**받기 때문에 브라우저와 Node 양쪽에서 쓸 수 있습니다.
