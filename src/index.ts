@@ -3,6 +3,7 @@ export * from './links.js';
 export * from './lmsKeywords.js';
 export { parseCoursesFromDOM } from './parseCourses.js';
 export { parseAnnouncements } from './parseAnnouncements.js';
+export { parseAbsenceCount } from './parseAbsenceCount.js';
 export { fetchVodList } from './fetchVodList.js';
 export { fetchVodAttendance, parseAttendanceTable, detectColumns } from './fetchVodAttendance.js';
 export { fetchVodProgress } from './fetchVodProgress.js';
