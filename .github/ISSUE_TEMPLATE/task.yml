@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         버그는 🐛 버그 리포트, 기능 제안은 ✨ 기능 제안 템플릿을 사용해주세요.
-        작성 전 **이미 같은 작업이 있는지 [검색](https://github.com/hs-shell/dotbugi-lms-parser/issues?q=is%3Aissue)** 부탁드립니다.
+        작성 전 **이미 같은 작업이 있는지 [검색](https://github.com/hs-shell/dotboogi-parser/issues?q=is%3Aissue)** 부탁드립니다.
 
   - type: checkboxes
     id: preflight
