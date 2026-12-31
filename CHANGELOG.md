@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/hs-shell/dotboogi-parser/compare/v0.2.0...v0.3.0) (2026-12-31)
+
+
+### Features
+
+* read the absence count of a course ([#31](https://github.com/hs-shell/dotboogi-parser/issues/31)) ([b6db0f0](https://github.com/hs-shell/dotboogi-parser/commit/b6db0f005a5d2b1ed15de3b1ea2fc7a572987c8b)), closes [#30](https://github.com/hs-shell/dotboogi-parser/issues/30)
+* report failed parts and skipped rows ([#29](https://github.com/hs-shell/dotboogi-parser/issues/29)) ([7b182f7](https://github.com/hs-shell/dotboogi-parser/commit/7b182f7555d39ac4732d1190452f077dceeaf2a1))
+* return course announcements ([#27](https://github.com/hs-shell/dotboogi-parser/issues/27)) ([5221765](https://github.com/hs-shell/dotboogi-parser/commit/5221765e2a8f3d0ed0e2f21b3068740132c20e17))
+
 ## [0.2.0](https://github.com/hs-shell/dotbugi-lms-parser/compare/v0.1.1...v0.2.0) (2026-12-28)
 
 
