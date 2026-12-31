@@ -1,4 +1,5 @@
 import type { FetchHtml, VodAttendanceData } from './types.js';
+import { addIssue, type ParseStats } from './report.js';
 
 function parseTimeToSeconds(time: string): number {
   const parts = time.split(':').map(Number);
@@ -14,10 +15,11 @@ function parseTimeToSeconds(time: string): number {
  * - 일반 강좌: 시청중 배지용 시간 데이터 제공 (출석 판정은 user_progress_a.php 사용)
  * - 커뮤니티 강좌: 출석 판정 + 시간 데이터 모두 담당 (user_progress_a.php 접근 불가)
  */
-export const fetchVodProgress = async (fetchHtml: FetchHtml, link: string) => {
+export const fetchVodProgress = async (fetchHtml: FetchHtml, link: string, stats?: ParseStats) => {
   try {
     const doc = await fetchHtml(link);
     const rows = doc.querySelectorAll('.user_progress > tbody > tr');
+    if (stats) stats.found = !!doc.querySelector('.user_progress');
 
     const results: VodAttendanceData[] = [];
     let currentWeek = 0;
@@ -37,10 +39,14 @@ export const fetchVodProgress = async (fetchHtml: FetchHtml, link: string) => {
         // VOD 아이콘이 있는 행만 처리 (빈 주차 건너뛰기)
         const titleCell = cells.find((cell) => cell.querySelector('img[src*="vod"]'));
         if (!titleCell) return;
+        if (stats) stats.rows++;
 
         // 제목 추출: 이미지 태그 뒤의 텍스트
         const title = titleCell.textContent?.trim() || '';
-        if (!title) return;
+        if (!title) {
+          addIssue(stats, 'noTitle');
+          return;
+        }
 
         // 시간 데이터 추출: 출석인정 요구시간, 총 학습시간
         const timeCells = cells.filter((cell) => {
@@ -89,6 +95,7 @@ export const fetchVodProgress = async (fetchHtml: FetchHtml, link: string) => {
         });
       } catch {
         // 개별 행 파싱 실패는 무시하고 계속 진행
+        addIssue(stats, 'rowError');
       }
     });
 

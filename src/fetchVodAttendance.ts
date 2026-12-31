@@ -1,5 +1,6 @@
 import type { FetchHtml, VodAttendanceData } from './types.js';
 import { BULK_APPROVED, COL_ATTENDANCE, COL_WEEKLY_ATTENDANCE, COL_REQUIRED_TIME } from './lmsKeywords.js';
+import { addIssue, type ParseStats } from './report.js';
 
 // ── 동적 컬럼 감지 ─────────────────────────────────────────────────
 
@@ -136,7 +137,8 @@ function flattenRow(
  * 출석부 테이블 DOM을 파싱하여 출석 데이터 배열 반환
  * (테스트 가능하도록 분리)
  */
-export function parseAttendanceTable(doc: Document): VodAttendanceData[] {
+export function parseAttendanceTable(doc: Document, stats?: ParseStats): VodAttendanceData[] {
+  if (stats) stats.found = !!doc.querySelector('.user_progress_table');
   const col = detectColumns(doc);
   if (!col) throw new Error('출석부 테이블 헤더 파싱 실패');
 
@@ -166,7 +168,13 @@ export function parseAttendanceTable(doc: Document): VodAttendanceData[] {
       const parsedWeek = parseInt(cells[col.WEEK] || '');
       if (!isNaN(parsedWeek)) currentWeek = parsedWeek;
 
-      if (!title || !isAttendance) return;
+      // 제목이 없는 행은 빈 주차라 항목으로 세지 않는다
+      if (!title) return;
+      if (stats) stats.rows++;
+      if (!isAttendance) {
+        addIssue(stats, 'noAttendance');
+        return;
+      }
 
       const requiredTime = col.REQUIRED_TIME !== null ? cells[col.REQUIRED_TIME] || '' : '';
       const watchedTime = extractTime(cells[col.WATCHED_TIME]);
@@ -181,6 +189,7 @@ export function parseAttendanceTable(doc: Document): VodAttendanceData[] {
       });
     } catch {
       // 개별 행 파싱 실패는 무시하고 계속 진행
+      addIssue(stats, 'rowError');
     }
   });
 
@@ -191,10 +200,10 @@ export function parseAttendanceTable(doc: Document): VodAttendanceData[] {
  * 온라인 출석부 정보 가져오기 (user_progress_a.php)
  * thead에서 컬럼 구조를 동적으로 감지하여 5열/6열 테이블 모두 처리
  */
-export const fetchVodAttendance = async (fetchHtml: FetchHtml, link: string) => {
+export const fetchVodAttendance = async (fetchHtml: FetchHtml, link: string, stats?: ParseStats) => {
   try {
     const doc = await fetchHtml(link);
-    return parseAttendanceTable(doc);
+    return parseAttendanceTable(doc, stats);
   } catch (error) {
     throw new Error(`출석부 조회 실패`, { cause: error });
   }

@@ -31,7 +31,7 @@ const fetchHtml: FetchHtml = async (url) => {
 };
 
 const data = await scrapeCourseData(fetchHtml, '12345');
-// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray }
+// { vodAttendanceArray, vodDataArray, assignDataArray, quizDataArray, announcementArray, absenceCount, failed, reports }
 ```
 
 ### Node (linkedom)
@@ -71,19 +71,28 @@ for (const course of courses) {
 
 ## API
 
-| 이름                                                               | 설명                                                                             |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `scrapeCourseData(fetchHtml, courseId, options?)`                  | 한 강좌의 출석·VOD·과제·퀴즈를 한 번에 조회 (부분 실패 허용, 전부 실패 시 throw) |
-| `parseCoursesFromDOM(root)`                                        | 내 강좌 목록 페이지에서 과목 목록 파싱                                           |
-| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록                                        |
-| `fetchVodAttendance(fetchHtml, url)` / `parseAttendanceTable(doc)` | 온라인 출석부(`user_progress_a.php`)                                             |
-| `fetchVodProgress(fetchHtml, url)`                                 | 학습 진도(`user_progress.php`), 커뮤니티 강좌용                                  |
-| `fetchAssign(fetchHtml, url)`                                      | 과제 목록                                                                        |
-| `fetchQuiz(fetchHtml, url, cachedSubmitMap?)`                      | 퀴즈 목록 + 제출 여부                                                            |
-| `BASE_LINK`, `get*PageLink(courseId)`                              | LMS URL                                                                          |
-| `NOT_SUBMITTED`, `BULK_APPROVED`, `normalizeLmsDate` 등            | LMS 다국어 키워드·날짜 정규화                                                    |
+| 이름                                                               | 설명                                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `scrapeCourseData(fetchHtml, courseId, options?)`                  | 한 강좌의 출석·VOD·과제·퀴즈·공지를 한 번에 조회 (부분 실패 허용, 전부 실패 시 throw) |
+| `parseCoursesFromDOM(root)`                                        | 내 강좌 목록 페이지에서 과목 목록 파싱                                                |
+| `fetchVodList(fetchHtml, url)`                                     | 강좌 메인(`course/view.php`)에서 VOD 목록                                             |
+| `parseAnnouncements(doc, url)`                                     | 강좌 메인(`course/view.php`)에서 최근 공지                                            |
+| `parseAbsenceCount(doc)`                                           | 강좌 메인(`course/view.php`) 출석 상자의 결석 수                                      |
+| `fetchVodAttendance(fetchHtml, url)` / `parseAttendanceTable(doc)` | 온라인 출석부(`user_progress_a.php`)                                                  |
+| `fetchVodProgress(fetchHtml, url)`                                 | 학습 진도(`user_progress.php`), 커뮤니티 강좌용                                       |
+| `fetchAssign(fetchHtml, url)`                                      | 과제 목록                                                                             |
+| `fetchQuiz(fetchHtml, url, cachedSubmitMap?)`                      | 퀴즈 목록 + 제출 여부                                                                 |
+| `BASE_LINK`, `get*PageLink(courseId)`                              | LMS URL                                                                               |
+| `NOT_SUBMITTED`, `BULK_APPROVED`, `normalizeLmsDate` 등            | LMS 다국어 키워드·날짜 정규화                                                         |
 
 `scrapeCourseData`의 `options`: `cachedQuizzes`(마감된 퀴즈는 상세 페이지 대신 이 제출 상태 재사용), `isCommunity`, `onError`(개별 요청 실패 로깅용).
+
+부분 실패는 빈 배열로 채워지므로, 빈 결과가 '없음'인지 '실패'인지는 다음 두 필드로 구분합니다.
+
+`absenceCount`는 LMS 가 강좌 메인에 보여 주는 결석 수입니다. 출석 상자가 없거나 읽지 못하면 `0`이 아니라 `null`이며, `failed`·`reports`에는 포함하지 않습니다.
+
+- `failed`: 데이터를 가져오지 못한 종류(`'vod' | 'assign' | 'quiz' | 'announcement'`). `vod`는 VOD 목록이 실패했거나 출석 출처(출석부·진도)가 모두 실패한 경우입니다. 퀴즈 상세 페이지 실패는 포함하지 않습니다.
+- `reports`: 단계(`attendance`·`progress`·`vodList`·`assign`·`quiz`·`announcement`)별 진단 `{ step, ok, found, rows, parsed, issues, error? }`. `issues`는 `hidden`·`noTitle`·`noLink`·`noAttendance`·`rowError`·`badDate`의 개수입니다. 커뮤니티 강좌에는 `attendance`가 없습니다. 제목·URL 같은 페이지 글자는 담지 않지만, `error`는 원본 오류 객체라 URL이 들어 있을 수 있습니다.
 
 ## 개발
 

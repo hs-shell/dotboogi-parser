@@ -1,10 +1,13 @@
-export type { FetchHtml, CourseBase, VodAttendanceData } from './types.js';
+export type { FetchHtml, CourseBase, VodAttendanceData, AnnouncementData } from './types.js';
 export * from './links.js';
 export * from './lmsKeywords.js';
 export { parseCoursesFromDOM } from './parseCourses.js';
+export { parseAnnouncements } from './parseAnnouncements.js';
+export { parseAbsenceCount } from './parseAbsenceCount.js';
 export { fetchVodList } from './fetchVodList.js';
 export { fetchVodAttendance, parseAttendanceTable, detectColumns } from './fetchVodAttendance.js';
 export { fetchVodProgress } from './fetchVodProgress.js';
 export { fetchAssign } from './fetchAssign.js';
 export { fetchQuiz } from './fetchQuiz.js';
 export { scrapeCourseData, type ScrapeCourseDataOptions } from './fetchCourseData.js';
+export type { ScrapeKind, ScrapeStep, ScrapeIssue, StepReport } from './report.js';

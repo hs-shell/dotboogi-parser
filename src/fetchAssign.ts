@@ -11,11 +11,13 @@ const COL = {
 } as const;
 
 import { NOT_SUBMITTED, normalizeLmsDate } from './lmsKeywords.js';
+import { addIssue, checkDate, type ParseStats } from './report.js';
 
-export const fetchAssign = async (fetchHtml: FetchHtml, link: string) => {
+export const fetchAssign = async (fetchHtml: FetchHtml, link: string, stats?: ParseStats) => {
   try {
     const doc = await fetchHtml(link);
     const rows = doc.querySelectorAll('table.generaltable tbody tr');
+    if (stats) stats.found = !!doc.querySelector('table.generaltable');
 
     let lastWeekLabel = '';
 
@@ -26,8 +28,15 @@ export const fetchAssign = async (fetchHtml: FetchHtml, link: string) => {
       const title = getText(row, COL.TITLE_LINK);
       const url = getHref(row, COL.TITLE_LINK, link);
       const rawDueDate = getText(row, COL.DUE_DATE)?.trim();
-      if (!title || !url) return [];
+      // 구분선 행은 과제 칸이 비어 있어 항목으로 세지 않는다
+      const isItem = !!(getText(row, '.cell.c1') || row.querySelector(COL.TITLE_LINK));
+      if (stats && isItem) stats.rows++;
+      if (!title || !url) {
+        if (isItem) addIssue(stats, title ? 'noLink' : 'noTitle');
+        return [];
+      }
       const dueDate = rawDueDate && rawDueDate !== '-' ? (normalizeLmsDate(rawDueDate) ?? null) : null;
+      checkDate(stats, rawDueDate, dueDate);
 
       const submitText = getText(row, COL.SUBMIT_STATUS) ?? '';
       const isSubmit = !NOT_SUBMITTED.some((keyword) => submitText.includes(keyword));

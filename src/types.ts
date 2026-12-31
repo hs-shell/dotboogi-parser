@@ -20,3 +20,10 @@ export interface VodAttendanceData {
   requiredTime?: string;
   watchedTime?: string;
 }
+
+export interface AnnouncementData {
+  title: string;
+  url: string;
+  /** 작성일 (YYYY-MM-DD, KST) */
+  date: string;
+}
