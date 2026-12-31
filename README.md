@@ -1,4 +1,4 @@
-# @dotbugi/lms-parser
+# @dotboogi/parser
 
 한성대학교 LMS(`https://learn.hansung.ac.kr`)의 VOD·출석·과제·퀴즈 HTML을 파싱하는 라이브러리입니다.
 [dotbugi](https://github.com/hs-shell/dotbugi)(크롬 확장)와 dotbugi-mcp(Node MCP 서버)가 같은 파서를 쓰기 위해 분리했습니다.
@@ -10,7 +10,7 @@
 ## 설치
 
 ```bash
-npm install @dotbugi/lms-parser
+npm install @dotboogi/parser
 ```
 
 Node 22 이상, ESM 전용입니다.
@@ -22,7 +22,7 @@ Node 22 이상, ESM 전용입니다.
 LMS에 로그인한 브라우저 세션의 쿠키를 그대로 씁니다.
 
 ```ts
-import { scrapeCourseData, type FetchHtml } from '@dotbugi/lms-parser';
+import { scrapeCourseData, type FetchHtml } from '@dotboogi/parser';
 
 const fetchHtml: FetchHtml = async (url) => {
   const res = await fetch(url, { credentials: 'include' });
@@ -45,7 +45,7 @@ npm install linkedom
 
 ```ts
 import { DOMParser } from 'linkedom';
-import { BASE_LINK, parseCoursesFromDOM, scrapeCourseData, type FetchHtml } from '@dotbugi/lms-parser';
+import { BASE_LINK, parseCoursesFromDOM, scrapeCourseData, type FetchHtml } from '@dotboogi/parser';
 
 const moodleSession = process.env.MOODLE_SESSION!;
 
@@ -103,6 +103,6 @@ Apache-2.0
 Release PR을 머지하면 CI가 npm Trusted Publishing(OIDC)으로 **스테이징 배포**한다. 공개하려면 패키지 소유자가 2단계 인증으로 승인한다.
 
 ```bash
-npm stage list @dotbugi/lms-parser
+npm stage list @dotboogi/parser
 npm stage approve <stage-id>
 ```

@@ -3,7 +3,7 @@
   "packages": {
     ".": {
       "release-type": "node",
-      "package-name": "@dotbugi/lms-parser",
+      "package-name": "@dotboogi/parser",
       "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
       "initial-version": "0.1.0",
