@@ -2,6 +2,7 @@ import { getHref, getText } from './dom.js';
 import type { FetchHtml } from './types.js';
 import { normalizeLmsDate } from './lmsKeywords.js';
 import { isCurrentDateByDate } from './dateUtils.js';
+import { addIssue, checkDate, type ParseStats } from './report.js';
 
 // 퀴즈 테이블 컬럼 (generaltable)
 // [주(c0)] [제목(c1)] [종료 일시(c2)] [성적(c3)]
@@ -39,11 +40,13 @@ export const fetchQuiz = async (
   fetchHtml: FetchHtml,
   link: string,
   cachedSubmitMap?: Map<string, boolean>,
-  onError?: (reason: unknown) => void
+  onError?: (reason: unknown) => void,
+  stats?: ParseStats
 ) => {
   try {
     const doc = await fetchHtml(link);
     const rows = doc.querySelectorAll('table.generaltable tbody tr');
+    if (stats) stats.found = !!doc.querySelector('table.generaltable');
 
     let lastWeekLabel = '';
 
@@ -53,12 +56,22 @@ export const fetchQuiz = async (
 
       const titleLink = row.querySelector<HTMLAnchorElement>(COL.TITLE_LINK);
       const rawDueDate = getText(row, COL.DUE_DATE)?.trim();
-      if (!titleLink) return [];
+      // 구분선 행은 제목 칸이 비어 있어 항목으로 세지 않는다
+      const isItem = !!(getText(row, '.cell.c1') || titleLink);
+      if (stats && isItem) stats.rows++;
+      if (!titleLink) {
+        if (isItem) addIssue(stats, 'noTitle');
+        return [];
+      }
       const dueDate = rawDueDate && rawDueDate !== '-' ? (normalizeLmsDate(rawDueDate) ?? null) : null;
 
       const title = titleLink.textContent?.trim();
       const url = getHref(row, COL.TITLE_LINK, link);
-      if (!title || !url) return [];
+      if (!title || !url) {
+        addIssue(stats, title ? 'noLink' : 'noTitle');
+        return [];
+      }
+      checkDate(stats, rawDueDate, dueDate);
 
       return { title, subject: lastWeekLabel, url, dueDate };
     });

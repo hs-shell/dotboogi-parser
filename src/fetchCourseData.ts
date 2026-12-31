@@ -11,6 +11,7 @@ import {
 import { fetchAssign } from './fetchAssign.js';
 import { fetchQuiz } from './fetchQuiz.js';
 import { parseAnnouncements } from './parseAnnouncements.js';
+import { createStats, type ParseStats, type ScrapeKind, type ScrapeStep, type StepReport } from './report.js';
 import type { FetchHtml } from './types.js';
 
 export interface ScrapeCourseDataOptions {
@@ -44,19 +45,28 @@ export const scrapeCourseData = async (
   const indexLink = getIndexPageLink(courseId);
   const indexPage = fetchHtml(indexLink);
 
+  const stats: Record<ScrapeStep, ParseStats> = {
+    attendance: createStats(),
+    progress: createStats(),
+    vodList: createStats(),
+    assign: createStats(),
+    quiz: createStats(),
+    announcement: createStats(),
+  };
+
   const results = await Promise.allSettled([
-    isCommunity ? Promise.resolve(null) : fetchVodAttendance(fetchHtml, getVodPageLink(courseId)),
-    fetchVodProgress(fetchHtml, progressLink),
-    fetchVodList(() => indexPage, indexLink),
-    fetchAssign(fetchHtml, getAssignPageLink(courseId)),
-    fetchQuiz(fetchHtml, getQuizPageLink(courseId), cachedSubmitMap, onError),
+    isCommunity ? Promise.resolve(null) : fetchVodAttendance(fetchHtml, getVodPageLink(courseId), stats.attendance),
+    fetchVodProgress(fetchHtml, progressLink, stats.progress),
+    fetchVodList(() => indexPage, indexLink, stats.vodList),
+    fetchAssign(fetchHtml, getAssignPageLink(courseId), stats.assign),
+    fetchQuiz(fetchHtml, getQuizPageLink(courseId), cachedSubmitMap, onError, stats.quiz),
   ]);
 
   // 요청 실패는 VOD 목록 쪽에서 이미 알린다
-  const announcements = await indexPage.then(
-    (doc) => parseAnnouncements(doc, indexLink),
-    () => []
-  );
+  const [announcementResult] = await Promise.allSettled([
+    indexPage.then((doc) => parseAnnouncements(doc, indexLink, stats.announcement)),
+  ]);
+  const announcements = announcementResult.status === 'fulfilled' ? announcementResult.value : [];
 
   const vodAttendanceRaw = settled(results[0], null);
   const vodProgress = settled(results[1], []);
@@ -74,11 +84,39 @@ export const scrapeCourseData = async (
   // _a.php 실패 또는 커뮤니티: .php 폴백 (시간 비교 기반 출석 판정)
   const vodAttendance = isCommunity || !vodAttendanceRaw ? vodProgress : vodAttendanceRaw;
 
+  const toReport = (step: ScrapeStep, result: PromiseSettledResult<unknown[] | null>): StepReport =>
+    result.status === 'fulfilled'
+      ? { step, ok: true, ...stats[step], parsed: result.value?.length ?? 0 }
+      : { step, ok: false, ...stats[step], parsed: 0, error: result.reason };
+
+  const [attendanceResult, progressResult, vodListResult, assignResult, quizResult] = results;
+  const reports = [
+    // 커뮤니티 강좌는 출석부를 요청하지 않는다
+    ...(isCommunity ? [] : [toReport('attendance', attendanceResult)]),
+    toReport('progress', progressResult),
+    toReport('vodList', vodListResult),
+    toReport('assign', assignResult),
+    toReport('quiz', quizResult),
+    toReport('announcement', announcementResult),
+  ];
+
+  // 출석 정보는 출석부·진도 중 하나만 성공해도 채워진다
+  const noAttendanceSource =
+    progressResult.status === 'rejected' && (isCommunity || attendanceResult.status === 'rejected');
+
+  const failed: ScrapeKind[] = [];
+  if (vodListResult.status === 'rejected' || noAttendanceSource) failed.push('vod');
+  if (assignResult.status === 'rejected') failed.push('assign');
+  if (quizResult.status === 'rejected') failed.push('quiz');
+  if (announcementResult.status === 'rejected') failed.push('announcement');
+
   return {
     vodAttendanceArray: vodAttendance,
     vodDataArray: vodList,
     assignDataArray: assignList,
     quizDataArray: quizList,
     announcementArray: announcements,
+    failed,
+    reports,
   };
 };
